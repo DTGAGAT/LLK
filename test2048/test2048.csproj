@@ -134,5 +134,32 @@
   <ItemGroup>
     <None Include="Properties\yumi.jpg" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Properties\ice.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Properties\durian.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Properties\hami.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Properties\potato.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Properties\shiliu.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Properties\milk.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Properties\candies.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Properties\cake.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Properties\cucumber.jpg" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

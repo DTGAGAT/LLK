@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
+using System.Media;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -18,6 +19,8 @@ namespace test2048
         private const int COL_COUNT = 16;      // 列数
         private const int ITEM_SIZE = 80;      // 每个图标的大小
         private const int MARGIN = 10;         // 边距
+        private const int ICON_NUM = 21;       // 图标种类数
+
 
         //进度条配置
         private const int InitialValue = 120;
@@ -32,6 +35,8 @@ namespace test2048
         private int score = 0;                 // 分数
         private int timeLeft = 120;            // 剩余时间(秒)
         private Timer gameTimer;               // 游戏计时器
+        private ProgressBar progressBar;
+        private SoundPlayer soundPlayer;
 
         // 图标颜色（代替实际图片）
         private Color[] iconColors = {
@@ -46,12 +51,15 @@ namespace test2048
             InitializeComponent();
             InitializeGame();
             InitializeProgressBar();
+
+            soundPlayer = new SoundPlayer(Properties.Resources.click);
+            soundPlayer.Load();
         }
 
         private void InitializeProgressBar()
         {
             // 创建并配置进度条
-            ProgressBar progressBar = new ProgressBar();
+            progressBar = new ProgressBar();
             progressBar.Name = "decreasingProgressBar";
             progressBar.Dock = DockStyle.Bottom;
             progressBar.Height = 20;
@@ -63,9 +71,9 @@ namespace test2048
             progressBar.Style = ProgressBarStyle.Continuous;
 
             // 创建计时器用于更新进度条
-            Timer timer = new Timer();
-            timer.Interval = UpdateIntervalMs;
-            timer.Tick += (sender, e) =>
+            gameTimer = new Timer();
+            gameTimer.Interval = UpdateIntervalMs;
+            gameTimer.Tick += (sender, e) =>
             {
                 if (progressBar.Value > progressBar.Minimum)
                 {
@@ -75,8 +83,8 @@ namespace test2048
                 }
                 else
                 {
-                    timer.Stop();
-                    MessageBox.Show("进度条已完成递减！", "完成");
+                    gameTimer.Stop();
+                    MessageBox.Show($"游戏结束！您的得分是: {score}");
                 }
             };
 
@@ -84,7 +92,7 @@ namespace test2048
             this.Controls.Add(progressBar);
 
             // 启动计时器
-            this.Load += (sender, e) => timer.Start();
+            this.Load += (sender, e) => gameTimer.Start();
         }
 
         private void InitializeGame()
@@ -128,27 +136,10 @@ namespace test2048
             hintBtn.Click += (s, e) => ShowHint();
             this.Controls.Add(hintBtn);
 
-            // 初始化计时器
-            gameTimer = new Timer();
-            gameTimer.Interval = 1000;
-            gameTimer.Tick += (s, e) =>
-            {
-                timeLeft--;
-                timeLabel.Text = $"剩余时间: {timeLeft}秒";
-
-                if (timeLeft <= 0)
-                {
-                    gameTimer.Stop();
-                    MessageBox.Show($"游戏结束！您的得分是: {score}");
-                }
-            };
-
             // 生成游戏数据并创建按钮
             GenerateGameData();
             CreateGameButtons();
 
-            // 开始计时
-            gameTimer.Start();
         }
 
         private void GenerateGameData()
@@ -156,7 +147,7 @@ namespace test2048
             // 计算总图标数和每种图标的数量
             int totalItems = ROW_COUNT * COL_COUNT;
             int pairCount = totalItems / 2;
-            int iconTypeCount = Math.Min(pairCount, iconColors.Length);
+            int iconTypeCount = Math.Min(pairCount, ICON_NUM);
             Console.WriteLine("icontypecount" + iconTypeCount);
 
             // 创建图标序列
@@ -199,7 +190,7 @@ namespace test2048
                         MARGIN + row * ITEM_SIZE
                     );
                     btn.Tag = new Point(row, col);
-                    int num = gameMap[row, col] % 12;
+                    int num = gameMap[row, col] % ICON_NUM;
                     switch (num){
                         case 0:
                             btn.BackgroundImage = Properties.Resources.apple;
@@ -237,9 +228,36 @@ namespace test2048
                         case 11:
                             btn.BackgroundImage = Properties.Resources.tomato;
                             break;
+                        case 12:
+                            btn.BackgroundImage = Properties.Resources.cake;
+                            break;
+                        case 13:
+                            btn.BackgroundImage = Properties.Resources.candies;
+                            break;
+                        case 14:
+                            btn.BackgroundImage = Properties.Resources.cucumber;
+                            break;
+                        case 15:
+                            btn.BackgroundImage = Properties.Resources.ice;
+                            break;
+                        case 16:
+                            btn.BackgroundImage = Properties.Resources.hami;
+                            break;
+                        case 17:
+                            btn.BackgroundImage = Properties.Resources.durian;
+                            break;
+                        case 18:
+                            btn.BackgroundImage = Properties.Resources.potato;
+                            break;
+                        case 19:
+                            btn.BackgroundImage = Properties.Resources.shiliu;
+                            break;
+                        case 20:
+                            btn.BackgroundImage = Properties.Resources.milk;
+                            break;
 
                         default:
-                            btn.BackgroundImage = Properties.Resources.putao;
+                            btn.BackgroundImage = Properties.Resources.potato;
                             break;
                     }
                     btn.BackgroundImageLayout = ImageLayout.Stretch;
@@ -264,6 +282,8 @@ namespace test2048
             // 忽略已消除的图标
             if (isRemoved[row, col])
                 return;
+
+            soundPlayer.Play();
 
             // 选中第一个图标
             if (firstSelected == null)
@@ -295,6 +315,10 @@ namespace test2048
                 // 消除两个图标
                 RemoveIcons(firstRow, firstCol, row, col);
                 score += 10;
+                if(progressBar.Value < progressBar.Maximum)
+                {
+                    progressBar.Value = progressBar.Value + 1;
+                }
                 ((Label)Controls["scoreLabel"]).Text = $"分数: {score}";
 
                 // 检查游戏是否结束
